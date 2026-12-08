@@ -159,6 +159,7 @@ interface ThreadRowProps {
   isActive: boolean;
   onProjectSelect?: () => void;
   options: ThreadRowOptions;
+  onRemoveFromActive?: () => void;
 }
 
 type ThreadRowClickCaptureHandler = MouseEventHandler<HTMLDivElement>;
@@ -314,6 +315,7 @@ function ThreadRowComponent({
   isActive,
   onProjectSelect,
   options,
+  onRemoveFromActive,
 }: ThreadRowProps) {
   const [isDropdownActionsOpen, setIsDropdownActionsOpen] = useState(false);
   const [isContextActionsOpen, setIsContextActionsOpen] = useState(false);
@@ -330,7 +332,8 @@ function ThreadRowComponent({
   const provider = showProviderIcons
     ? providers.find((candidate) => candidate.id === thread.providerId)
     : undefined;
-  const shortcut = useSidebarThreadShortcut(thread.id);
+  const registeredShortcut = useSidebarThreadShortcut(thread.id);
+  const shortcut = onRemoveFromActive ? null : registeredShortcut;
   const pluginThreadRowStatus = useSidebarThreadRowStatus(thread.id);
   const { hasUnsubmittedDraft: hasComposerDraft } = useSidebarThreadDraft(
     thread.id,
@@ -353,6 +356,7 @@ function ThreadRowComponent({
   const rename = useSidebarRename({
     kind: "thread",
     id: thread.id,
+    ownerKey: onRemoveFromActive ? `active-thread:${thread.id}` : undefined,
     name: labelTitle,
     label: "Thread name",
     onSave: handleRename,
@@ -408,6 +412,17 @@ function ThreadRowComponent({
             },
           },
         ];
+  if (onRemoveFromActive) {
+    inlineMenuActions.push({
+      key: "remove-from-active",
+      group: experimental_THREAD_ACTION_GROUPS.organize,
+      action: {
+        label: "Remove from Active",
+        icon: "X",
+        run: onRemoveFromActive,
+      },
+    });
+  }
   const requestRenameFromMenu = () => {
     rename.startEditingFromMenu();
   };
@@ -546,8 +561,13 @@ function ThreadRowComponent({
           ref={rowLinkRef}
           href={thread.href}
           draggable={false}
-          data-sidebar-thread-shortcut-target=""
-          data-sidebar-thread-id={thread.id}
+          data-sidebar-thread-shortcut-target={
+            onRemoveFromActive ? undefined : ""
+          }
+          data-sidebar-thread-id={onRemoveFromActive ? undefined : thread.id}
+          data-sidebar-active-thread-alias={
+            onRemoveFromActive ? thread.id : undefined
+          }
           data-sidebar-rename-anchor=""
           onClick={(event) => {
             if (isEditing) {

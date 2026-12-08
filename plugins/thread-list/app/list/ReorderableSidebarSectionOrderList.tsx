@@ -11,18 +11,20 @@ interface ReorderableSidebarSectionOrderListProps {
     sectionId: SidebarSectionId,
     consumeClickSuppression: ConsumeDragClickSuppression,
   ) => ReactNode;
+  leading?: ReactNode;
   order: readonly SidebarSectionId[];
   threadDnd: SectionThreadDndState | null;
 }
 
 export function ReorderableSidebarSectionOrderList({
   children,
+  leading,
   order,
   threadDnd,
 }: ReorderableSidebarSectionOrderListProps) {
   if (!threadDnd) {
     return (
-      <SidebarSectionOrderList order={order}>
+      <SidebarSectionOrderList order={order} leading={leading}>
         {(sectionId) => children(sectionId, () => false)}
       </SidebarSectionOrderList>
     );
@@ -32,6 +34,7 @@ export function ReorderableSidebarSectionOrderList({
     <SectionThreadDndProvider value={threadDnd}>
       <SidebarSectionOrderList
         order={order}
+        leading={leading}
         dndContextProps={threadDnd.dndContextProps}
         trailing={
           <SectionThreadDragOverlayPortal

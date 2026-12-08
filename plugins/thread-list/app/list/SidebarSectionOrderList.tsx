@@ -10,6 +10,7 @@ import type { ReorderDndContextProps } from "@/components/ui/use-reorder-dnd";
 interface SidebarSectionOrderListProps {
   children: (sectionId: SidebarSectionId) => ReactNode;
   dndContextProps?: ReorderDndContextProps;
+  leading?: ReactNode;
   order: readonly SidebarSectionId[];
   trailing?: ReactNode;
 }
@@ -17,12 +18,14 @@ interface SidebarSectionOrderListProps {
 export function SidebarSectionOrderList({
   children,
   dndContextProps,
+  leading,
   order,
   trailing,
 }: SidebarSectionOrderListProps) {
   const content = (
     <SortableContext items={[...order]} strategy={verticalListSortingStrategy}>
       <div className="space-y-4 max-md:pointer-coarse:space-y-8">
+        {leading}
         {order.map(children)}
       </div>
     </SortableContext>

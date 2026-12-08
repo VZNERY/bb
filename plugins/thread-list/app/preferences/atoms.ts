@@ -70,3 +70,11 @@ export const sidebarShowRowMetadataAtom =
   createSyncedPreferenceAtom("showRowMetadata");
 export const sidebarShowEmptyProjectsAtom =
   createSyncedPreferenceAtom("showEmptyProjects");
+export const sidebarShowActiveThreadsAtom =
+  createSyncedPreferenceAtom("showActiveThreads");
+export const sidebarActiveThreadsCollapsedAtom = createSyncedPreferenceAtom(
+  "activeThreadsCollapsed",
+);
+export const sidebarActiveThreadsDismissedAtom = createSyncedPreferenceAtom(
+  "activeThreadsDismissed",
+);

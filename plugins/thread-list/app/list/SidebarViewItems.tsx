@@ -25,6 +25,7 @@ import {
   sidebarShowProviderIconsAtom,
   sidebarShowRowMetadataAtom,
   sidebarShowEmptyProjectsAtom,
+  sidebarShowActiveThreadsAtom,
 } from "../preferences/atoms.js";
 
 const SIDEBAR_ORGANIZE_OPTIONS = [
@@ -154,6 +155,9 @@ function SidebarViewItems({ page }: { page: SidebarViewPage }) {
   const [showEmptyProjects, setShowEmptyProjects] = useAtom(
     sidebarShowEmptyProjectsAtom,
   );
+  const [showActiveThreads, setShowActiveThreads] = useAtom(
+    sidebarShowActiveThreadsAtom,
+  );
   const selectedSort = sort === "none" ? "updated" : sort;
   if (page === "filter") {
     return (
@@ -225,6 +229,19 @@ function SidebarViewItems({ page }: { page: SidebarViewPage }) {
               </span>
             </DropdownMenuItem>
           ))}
+          <DropdownMenuItem
+            role="menuitemcheckbox"
+            aria-checked={showActiveThreads}
+            onSelect={(event) => {
+              event.preventDefault();
+              setShowActiveThreads(!showActiveThreads);
+            }}
+          >
+            Active threads
+            <span className="ml-auto inline-flex size-4 shrink-0 items-center justify-center">
+              {showActiveThreads && <Icon name="Check" className="size-4" />}
+            </span>
+          </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup aria-label="Groups">

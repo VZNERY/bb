@@ -70,6 +70,23 @@ export const threadRowActionKeySchema = z
 
 const collapsibleSectionIdSchema = z.enum(["pinned", "threads"]);
 
+const ACTIVE_THREADS_DISMISSED_MAX = LIST_MAX_LENGTH;
+
+const activeThreadsDismissedSchema = z
+  .record(
+    listItemSchema,
+    z.object({
+      at: z.number().int().nonnegative(),
+      awaitingSettlement: z.boolean(),
+    }),
+  )
+  .refine(
+    (value) => Object.keys(value).length <= ACTIVE_THREADS_DISMISSED_MAX,
+    {
+      message: `At most ${ACTIVE_THREADS_DISMISSED_MAX} dismissals are stored`,
+    },
+  );
+
 const hiddenGroupsSchema = z
   .array(
     z.union([
@@ -106,6 +123,24 @@ export const preferenceDefinitions = {
     z.boolean(),
     true,
     "Show project groups that have no visible threads when organized by project.",
+    null,
+  ),
+  showActiveThreads: definePreference(
+    z.boolean(),
+    false,
+    "Show Active as a section above the thread list.",
+    null,
+  ),
+  activeThreadsCollapsed: definePreference(
+    z.boolean(),
+    false,
+    "Collapse the Active section.",
+    null,
+  ),
+  activeThreadsDismissed: definePreference(
+    activeThreadsDismissedSchema,
+    {},
+    "Threads dismissed from the Active Threads section, keyed by id to the status-change clock at dismissal.",
     null,
   ),
   threadLifecycles: definePreference(

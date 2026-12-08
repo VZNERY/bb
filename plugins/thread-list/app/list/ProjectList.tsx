@@ -6,6 +6,7 @@ import {
   type ThreadListVisibilityGroup,
 } from "./ThreadListVisibility.js";
 import { SidebarDraftPresenceSync } from "./sidebarDraftPresence.js";
+import { ActiveThreadsSection } from "./ActiveThreadsSection.js";
 import {
   memo,
   useCallback,
@@ -492,6 +493,7 @@ function useGroupedModeThreadDnd({
 
 interface ProjectModeSectionsProps
   extends BuiltInSectionRenderState, GroupedModePinnedProps {
+  leading?: ReactNode;
   collapsedEnvironmentIds: Set<string>;
   collapsedThreadIds: Set<string>;
   compareThreads: ThreadComparator;
@@ -511,6 +513,7 @@ interface ProjectModeSectionsProps
 
 function ProjectModeSections({
   collapsedEnvironmentIds,
+  leading,
   collapsedSectionIds,
   collapsedThreadIds,
   compareThreads,
@@ -769,7 +772,11 @@ function ProjectModeSections({
       label="Projects"
       selectedThreadId={selectedThreadId}
     >
-      <ReorderableSidebarSectionOrderList order={order} threadDnd={threadDnd}>
+      <ReorderableSidebarSectionOrderList
+        order={order}
+        threadDnd={threadDnd}
+        leading={leading}
+      >
         {(sectionId, consumeClickSuppression) => {
           const builtInSection = renderBuiltInSidebarSection({
             sectionId,
@@ -822,6 +829,7 @@ function ProjectModeSections({
 }
 
 interface SectionModeSectionsProps extends BuiltInSectionRenderState {
+  leading?: ReactNode;
   collapsedEnvironmentIds: Set<string>;
   collapsedThreadIds: Set<string>;
   compareThreads: ThreadComparator;
@@ -849,6 +857,7 @@ interface SectionModeSectionsProps extends BuiltInSectionRenderState {
 
 function SectionModeSections({
   collapsedEnvironmentIds,
+  leading,
   collapsedSectionIds,
   collapsedThreadIds,
   compareThreads,
@@ -896,6 +905,7 @@ function SectionModeSections({
 
   return (
     <ChronologicalSectionThreadSections
+      leading={leading}
       threadListState={threadListState}
       compareThreads={compareThreads}
       sections={sections}
@@ -928,6 +938,7 @@ function SectionModeSections({
 
 interface MachineModeSectionsProps
   extends BuiltInSectionRenderState, GroupedModePinnedProps {
+  leading?: ReactNode;
   collapsedEnvironmentIds: Set<string>;
   collapsedThreadIds: Set<string>;
   compareThreads: ThreadComparator;
@@ -995,6 +1006,7 @@ function MachineSidebarSection({
 
 export function MachineModeSections({
   collapsedEnvironmentIds,
+  leading,
   collapsedSectionIds,
   collapsedThreadIds,
   compareThreads,
@@ -1225,7 +1237,11 @@ export function MachineModeSections({
       label="Machines"
       selectedThreadId={selectedThreadId}
     >
-      <ReorderableSidebarSectionOrderList order={order} threadDnd={threadDnd}>
+      <ReorderableSidebarSectionOrderList
+        order={order}
+        threadDnd={threadDnd}
+        leading={leading}
+      >
         {(sectionId, consumeClickSuppression) => {
           const builtInSection = renderBuiltInSidebarSection({
             sectionId,
@@ -1711,6 +1727,13 @@ function ProjectListComponent({
     );
   }
 
+  const activeThreadsSection = (
+    <ActiveThreadsSection
+      threads={threads}
+      selectedThreadId={selectedThreadId}
+      onNavigate={onProjectSelect}
+    />
+  );
   const content = (
     <SidebarHeaderActionsProvider
       value={{
@@ -1724,6 +1747,7 @@ function ProjectListComponent({
           mode={organizationMode}
           renderMachine={() => (
             <MachineModeSections
+              leading={activeThreadsSection}
               threads={threads}
               effectivePinnedThreadIds={
                 pinnedSidebarState.effectivePinnedThreadIds
@@ -1753,6 +1777,7 @@ function ProjectListComponent({
           )}
           renderChronological={() => (
             <SectionModeSections
+              leading={activeThreadsSection}
               threads={threads}
               effectivePinnedThreadIds={
                 pinnedSidebarState.effectivePinnedThreadIds
@@ -1783,6 +1808,7 @@ function ProjectListComponent({
           )}
           renderProject={() => (
             <ProjectModeSections
+              leading={activeThreadsSection}
               personalProjectId={personalProjectId}
               projects={projects}
               threads={threads}

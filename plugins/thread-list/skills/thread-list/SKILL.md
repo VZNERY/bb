@@ -11,7 +11,8 @@ The Thread list plugin owns the sidebar's layout state. Read it with
 `manualSectionOrder`, `machineSectionOrder`, `hiddenGroups` (including the
 built-in `threads` group), `rowActions`,
 `collapsedSections`, `collapsedProjects`, `collapsedThreads`,
-`collapsedEnvironments`, `collapsedThreadSections`, and `collapsedMachines`.
+`collapsedEnvironments`, `collapsedThreadSections`, `collapsedMachines`,
+`showActiveThreads`, and `activeThreadsDismissed`.
 
 ```sh
 bb thread-list prefs list [--json]
@@ -111,6 +112,21 @@ defaults to `false`; use `bb thread-list prefs set groupByReadStatus true` to
 turn it on. Parents start collapsed while it is on, without changing
 `collapsedThreads`, and `environmentGrouping` is ignored. The open thread keeps
 its place until another thread is opened.
+
+Organize → Sections → Active threads toggles `showActiveThreads` (default
+`false`). When on, an optional smart section renders above the list with up to
+three groups: **Needs you** (a thread blocked on human input —
+`hasPendingInteraction`, a failed queued send, or a waiting-for-input/unread-
+error indicator), **Working** (genuinely running — busy execution/runtime
+status or live background activity), and **Recent** (an unread outcome or a
+durable status change within 24h; mere opening or renaming never qualifies).
+The section is a pure view: it reuses the same thread rows with unique alias
+render keys and never changes a thread's `sectionId`, pin record, or
+placement. A row's dismiss button hides it from the smart section only
+(`activeThreadsDismissed` records the execution phase and status-change
+time). Reading, renaming, or the dismissed run finishing does not bring it
+back; a later run does. `bb thread-list prefs set showActiveThreads true` enables it from the
+CLI; `bb thread-list prefs reset activeThreadsDismissed` clears dismissals.
 
 New threads inherit the sidebar group where creation was invoked. Pinned
 creates pinned threads; custom sections supply their section; project, machine,

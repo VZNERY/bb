@@ -245,6 +245,7 @@ interface ChronologicalBuiltInSidebarSections {
 
 interface ChronologicalSectionThreadSectionsProps extends SectionThreadTreeProps {
   builtInSections: ChronologicalBuiltInSidebarSections;
+  leading?: ReactNode;
   onCreateThread?: (split: boolean) => void;
   topLevelSectionOrder: readonly SidebarSectionId[];
   fullSectionOrder: readonly SidebarSectionId[];
@@ -1897,6 +1898,7 @@ export const ChronologicalSectionThreadSections = memo(
     onToggleThreadCollapsed,
     onToggleEnvironmentCollapsed,
     builtInSections,
+    leading,
     topLevelSectionOrder,
     fullSectionOrder,
     onTopLevelSectionOrderChange,
@@ -2083,7 +2085,7 @@ export const ChronologicalSectionThreadSections = memo(
       })),
     ];
     const orderedSections = (
-      <SidebarSectionOrderList order={topLevelSectionOrder}>
+      <SidebarSectionOrderList order={topLevelSectionOrder} leading={leading}>
         {(sectionId) => {
           const builtInSection = renderBuiltInSidebarSection({
             sectionId,
